@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daily pump maintenance</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#1240e0"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Pump Maint">
+<style>
+/* VOICE work tool, one thumb, end of a long shift
+   IDEA the nightly email, filled in by tapping
+   PICTURE the pump cards themselves, with the finished email beside or below
+   COLOUR cobalt, white, black
+   TYPE Space Grotesk + Inter
+   LAYOUT pumps then summary on a phone; side by side on a laptop */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#0d1220,#eef1fb);--mut:light-dark(#4d566d,#a9b3cc);--line:light-dark(#c9d0e3,#313a57);--edge:light-dark(#8089a3,#59658a);--zone:light-dark(#eef2ff,#141a2e);--co:#1240e0;--link:light-dark(#1240e0,#9db4ff);--rj:light-dark(#c8102e,#ff6b78);--wa:light-dark(#9a5600,#ffc24d)}
+
+.dd{margin-top:8px;border:1px solid var(--edge);border-radius:8px;background:var(--bg);max-height:300px;overflow-y:auto}
+.dd .it{display:grid;grid-template-columns:minmax(0,1fr) 48px;border-top:1px solid var(--line)}.dd .it:first-child{border:0}
+.dd button{border:0;border-radius:0;background:none;text-align:start;min-height:48px;font-size:16px}.dd .rm{color:var(--mut);text-align:center;font-size:18px}
+.dd .ft{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding:2px 10px;font-size:14px}.dd .ft button{color:var(--link);min-height:44px;font-size:14px;padding:0 4px}
+input.low{border:2px solid var(--wa)}.warnl{color:var(--wa);font-weight:600;font-size:14px;margin-top:6px}
+.hitch pre{margin:12px 0;border:1px solid var(--line);border-radius:8px;padding:16px;white-space:pre-wrap;overflow-wrap:anywhere;font:16px/1.55 Inter,sans-serif}
+details.hitch>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:48px}details.hitch>summary::-webkit-details-marker{display:none}details.hitch>summary::after{content:'Show';color:var(--link);font-weight:600}details.hitch[open]>summary::after{content:'Hide'}
+input.need{border:2px solid var(--rj)}label.need{color:var(--rj)}.miss{color:var(--rj);font-weight:700}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.1;margin:0;letter-spacing:-.01em}h1{font-size:26px}h2{font-size:22px}p{margin:0}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:6px;border:1px solid var(--line);background:var(--bg);padding:8px 14px;font-weight:600}
+button:active{transform:translateY(1px)}
+.pri{background:var(--co);border-color:var(--co);color:#fff}.txt{border:0;background:none;color:var(--link);padding:8px 4px}
+:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+input,textarea{width:100%;min-height:48px;border:1px solid var(--edge);border-radius:6px;background:var(--bg);padding:9px 11px;font-size:16px}
+label{display:block;font-size:14px;font-weight:600}label input,label textarea{margin-top:4px;font-weight:400}
+.mut{color:var(--mut);font-size:14px}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.sp{justify-content:space-between}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.wrap{max-width:1120px;margin:auto;padding-inline:16px}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--co);color:#fff;padding:16px 0}header button{background:none;color:#fff;border-color:#ffffff80}
+#net{background:var(--zone);font-size:14px;padding:8px 0}
+main{padding-block:20px 110px;display:grid;gap:28px}
+.day{display:grid;gap:12px;margin-bottom:20px}.seg{display:grid;grid-template-columns:1fr 1fr}.seg button{border-radius:0}.seg button:first-child{border-radius:6px 0 0 6px}.seg button:last-child{border-radius:0 6px 6px 0}
+[aria-pressed=true]{background:var(--co);border-color:var(--co);color:#fff}
+.pump{border:1px solid var(--line);border-radius:8px;margin-bottom:16px;overflow:hidden}
+.pump>.top{background:var(--zone);padding:14px}.pump>.body{padding:14px;display:grid;gap:16px}
+.lb{font-size:14px;font-weight:600;margin-bottom:6px}
+.holes{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.holes button{padding:4px}
+.part{border-top:1px solid var(--line);padding:10px 0}
+.pl{display:grid;grid-template-columns:minmax(0,1fr) 132px 44px;gap:6px;align-items:center}
+.pl input{min-height:44px;padding:6px 9px}
+.qty{display:grid;grid-template-columns:44px 44px 44px}.qty button{padding:0;font-size:20px}.qty button:first-child{border-radius:6px 0 0 6px}.qty button:last-child{border-radius:0 6px 6px 0}.qty input{border-radius:0;border-color:var(--line);border-inline:0;text-align:center;padding:4px;font-weight:700}
+.x{padding:0;border:0;font-size:20px;color:var(--mut)}
+.part .holes{margin-top:6px}.hb{font-size:14px;min-height:36px;padding:4px 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips .on{border-color:var(--co);border-width:2px}.chips button{padding:6px 11px;font-size:15px}
+#sum pre{margin:12px 0;border:1px solid var(--line);border-radius:8px;padding:16px;white-space:pre-wrap;overflow-wrap:anywhere;font:16px/1.55 Inter,sans-serif;user-select:text;-webkit-user-select:text}
+.rec{display:flex;justify-content:space-between;gap:12px;width:100%;text-align:start;border:0;border-top:1px solid var(--line);border-radius:0;padding:12px 0;font-weight:400}.rec[aria-current]{font-weight:700}.prow{display:grid;grid-template-columns:minmax(0,1fr) 48px;border-top:1px solid var(--line)}.prow .rec{border:0}
+.dock{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding:10px 0;z-index:4}.dock .wrap{display:grid;grid-template-columns:1fr 1.5fr;gap:8px}.dock button{min-height:52px}
+#toast{position:fixed;left:16px;right:16px;bottom:84px;margin:auto;max-width:460px;background:var(--ink);color:var(--bg);border-radius:8px;padding:10px 14px;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:12px}#toast button{background:none;border-color:currentColor;color:inherit}
+@media(min-width:860px){main{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:40px}.side{position:sticky;top:20px;align-self:start;max-height:calc(100vh - 110px);overflow-y:auto}}
+</style>
+<header><div class="wrap row sp" style="flex-wrap:nowrap"><h1>Daily pump maintenance <span style="font-size:15px;font-weight:600;opacity:.85;white-space:nowrap">v1.3</span></h1><div class="row" style="flex:none;gap:6px;flex-wrap:nowrap"><button id="today" data-a="today" hidden>Today</button><button id="plopen" aria-label="Open fluid end parts lookup">Parts</button></div></div></header>
+<div id="net" role="status" hidden style="display:none!important"><div class="wrap"></div></div>
+<main class="wrap"><div id="log"></div><div class="side"><section id="sum"><h2>Daily summary</h2><pre id="out" tabindex="0"></pre><div class="row"><button class="pri" data-a="copy">Copy summary</button><button data-a="copysub">Copy subject</button></div></section><details class="hitch" style="margin-top:32px"><summary><span><h2>22-day summary</h2><span class="mut" id="hrange"></span></span></summary><pre id="hout"></pre><button class="pri" data-a="copyhitch">Copy 22-day summary</button></details><section id="past" style="margin-top:32px"></section>
+<section id="bk" style="margin-top:32px"><h2>Backup</h2><p class="mut" style="margin:6px 0 10px">Your logs are saved on this phone only. Save a backup file now and then, and use it to move your logs to a new phone.</p><div class="row"><button data-a="backup">Save backup file</button><label class="txt" style="display:inline-flex;align-items:center;min-height:44px;cursor:pointer;color:var(--link);font-size:16px">Restore from file<input type="file" id="restore" accept=".json,application/json" hidden></label></div><p class="mut" style="margin-top:10px">Version 1.3</p><button class="pri" id="install" data-a="install" style="margin-top:14px" hidden>Install app on this phone</button></section></div></main>
+<div class="dock"><div class="wrap"><button data-a="addpump">Add pump</button><button class="pri" data-a="copy">Copy summary</button></div></div>
+<div id="toast" role="status" hidden></div>
+<script>
+{
+const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const clone=o=>JSON.parse(JSON.stringify(o)),isO=o=>o&&typeof o==='object'&&!Array.isArray(o);
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const nice=s=>{const m=/^(\d+)-(\d+)-(\d+)$/.exec(s||'');return m?new Date(+m[1],m[2]-1,+m[3]).toLocaleDateString('en-CA',{weekday:'short',month:'short',day:'numeric'}):'No date'};
+const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const merge=(a,b)=>{for(const k in b)a[k]=isO(b[k])&&isO(a[k])?merge(a[k],b[k]):clone(b[k]);return a};
+const put=(o,path,v)=>{const p=path.split('.');let q=o;for(let i=0;i<p.length-1;i++)q=isO(q[p[i]])?q[p[i]]:(q[p[i]]={});q[p.at(-1)]=v};
+const PARTS=['Packing','Brass','Brass adapter','Lantern ring','Wiper ring','Sand ring','Plunger','Valves','Seats','Suction valve','Discharge valve','Valve insert','Suction seat','Discharge seat','Spring','Suction seals','Discharge seals','Check valve kit','Oiler check valve','Suction cap','Discharge cap','High mileage cap','Keeper'];
+const OLD=['Valve stop','Suction cover','Discharge cover','Cover seal','Valve and seat','Check valve kit (SPM)','Check valve kit (FMC)','Hollywood, SPM kit','Hollywood, FMC kit'];
+const SET=['Packing','Brass','Wiper ring','Sand ring'];
+const PRESETS={hw:['Hollywood',{set:5,Valves:10,Seats:10,'Suction seals':5,'Discharge seals':5,'Check valve kit':1}],sv:['Seats and valves',{Valves:10,Seats:10}]};
+const KIT='Check valve kit',KITS=['SPM','FMC'];
+const HEADS=['Vulcan 4.5" 2700','Vulcan 4" 2700','SPM EXL 4.5"','SPM EXL 4"'];
+const norm=v=>String(v??'').replace(/[”“″]/g,'"').replace(/(\d(?:\.\d+)?)\s*(?:"|''|inch(?:es)?\b|in\b)/gi,'$1"').replace(/(^|\s)([3-6](?:\.\d{1,2})?)(?=\s|$)/g,'$1$2"').replace(/\s+/g,' ').trim();
+
+/* storage: this device first, then the signed-in person's private record */
+const KEY='dpm1';let S={logs:{},pend:{}},col=null,fly={},busy={},timers={},cur=null,late=false;
+try{const r=JSON.parse(localStorage.getItem(KEY));if(r?.logs)S=r}catch{}
+S.quick=Array.isArray(S.quick)?S.quick:[];if(!Array.isArray(S.heads)){const seen=Object.values(S.logs||{}).flatMap(l=>Object.values(l.pumps||{}).map(p=>norm(p?.head)));S.heads=[...new Set([...seen,...HEADS].filter(Boolean))]}S.hide=Array.isArray(S.hide)?S.hide:[];let editQ=false;
+const addHead=v=>{v=norm(v);if(!v)return;S.heads=[v,...S.heads.filter(x=>x.toLowerCase()!==v.toLowerCase())].slice(0,40);saveQuick()};
+const saveQuick=()=>{S.pend._quick={full:1};keep();queue('_quick',300)};
+const keep=()=>{try{S.pend={};localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const net=t=>{$('#net').hidden=!t;$('#net div').textContent=t||''};
+const LOCAL='Saved on this device only.';
+const queue=()=>{};
+async function flush(id){if(!col||busy[id]||!S.pend[id])return;const p=S.pend[id];busy[id]=true;fly[id]=p;delete S.pend[id];let ok=true;
+ try{const r=col.doc(id);if(p.del)await r.delete();else if(p.full)await r.set(id==='_quick'?{list:S.quick,hide:S.hide,heads:S.heads}:clone(S.logs[id]));else try{await r.update(p.patch)}catch(e){if(e?.code!=='invalid_argument'||!S.logs[id])throw e;await r.set(clone(S.logs[id]))}
+  net('')}
+ catch(e){ok=false;const n=S.pend[id];S.pend[id]=p.del||n?.del?{del:1}:p.full||n?.full?{full:1}:{patch:merge(clone(p.patch),n?.patch||{})};
+  if(e?.code==='invalid_argument'){col=null;net(LOCAL)}else{net(e?.code==='quota_exceeded'?'Storage is full. Delete old days to keep syncing.':'Not synced yet. Your entries are kept on this device and will sync when you have signal.');queue(id,15000)}}
+ delete fly[id];busy[id]=false;keep();if(ok&&S.pend[id])queue(id)}
+const save=(path,v)=>{const l=cur,id=l.id;put(l,path,v);if(!S.logs[id]){S.logs[id]=l;S.pend[id]={full:1}}else{const p=S.pend[id]||(S.pend[id]={patch:{}});if(!p.full)put(p.patch,path,v)}keep();queue(id);summary()};
+const typing=()=>/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName);
+function take(snap){const old=S.logs,out={},qb=JSON.stringify([S.quick,S.hide,S.heads]);for(const d of snap.docs){if(d.id==='_quick'){if(!fly._quick&&!S.pend._quick){const q=d.data()||{},ok=a=>Array.isArray(a)?a.filter(x=>typeof x==='string'):[];S.quick=ok(q.list);S.hide=ok(q.hide);if(Array.isArray(q.heads))S.heads=ok(q.heads)}continue}const a=fly[d.id],b=S.pend[d.id];if(a?.del||b?.del)continue;if((a?.full||b?.full)&&old[d.id]){out[d.id]=old[d.id];continue}const o=clone(d.data());if(a?.patch)merge(o,a.patch);if(b?.patch)merge(o,b.patch);o.id=d.id;out[d.id]=o}
+ for(const id in old)if(!out[id]&&(fly[id]&&!fly[id].del||S.pend[id]&&!S.pend[id].del||snap.metadata.fromCache))out[id]=old[id];
+ const qc=qb!==JSON.stringify([S.quick,S.hide,S.heads]);if(canon(out)===canon(old)){if(qc){keep();if(typing())late=true;else render()}return}const fresh=!old[cur.id];S.logs=out;keep();if(out[cur.id])cur=out[cur.id];else if(fresh)cur=pick();else cur=blank();if(typing())late=true;else render()}
+const canon=o=>JSON.stringify(o,(k,v)=>isO(v)?Object.fromEntries(Object.entries(v).sort(([a],[b])=>a<b?-1:1)):v);
+document.addEventListener('focusout',()=>setTimeout(()=>{if(late&&!typing()){late=false;render()}},200));
+async function connect(){const slow=setTimeout(()=>net('Can’t reach your saved days yet. Keep working: entries are kept on this device until they sync.'),10000);let uid=null,db=null;
+ try{db=await window.claude?.use?.('db');const u=db&&await window.claude.use('user');uid=u&&await u.id()}catch{}
+ if(!db||!uid){clearTimeout(slow);net(LOCAL);return}
+ col=db.collection('data/users/'+uid);
+ col.onSnapshot(s=>{if(!s.metadata.fromCache){clearTimeout(slow);if($('#net').textContent.startsWith('Can’t'))net('')}take(s)},()=>{clearTimeout(slow);net('Lost the connection to your saved days. Entries are kept on this device. Reopen the page to sync.')});
+ for(const id in S.pend)queue(id,0)}
+addEventListener('online',()=>{for(const id in S.pend)queue(id,0)});
+
+/* data */
+const live=m=>Object.entries(m||{}).filter(([,v])=>isO(v)).sort((a,b)=>(a[1].o||0)-(b[1].o||0));
+const sorted=()=>Object.values(S.logs).sort((a,b)=>String(b.date).localeCompare(String(a.date))||(b.made||0)-(a.made||0));
+const blank=()=>{const l=sorted()[0];return{id:nid(),made:Date.now(),date:ymd(new Date()),shift:l?.shift||'DAYS',subject:l?.subject||'',notes:'',pumps:{[nid()]:{o:1,n:''}}}};
+const pick=()=>{const t=ymd(new Date()),d=sorted().find(l=>l.date===t);if(d)return d;const l=sorted()[0];return l&&l.shift==='NIGHTS'&&Date.now()-(l.made||0)<16*36e5?l:blank()};
+let browsing=false;
+const roll=()=>{if(document.hidden||browsing||typing()||cur.date===ymd(new Date()))return;const n=pick();if(n.id!==cur.id){cur=n;render();scrollTo(0,0);toast('New day, fresh log')}};
+document.addEventListener('visibilitychange',roll);setInterval(roll,60000);
+const num=v=>{const n=parseFloat(String(v??'').replace(/[^\d.]/g,''));return isFinite(n)?n:0};
+const dn=s=>{const m=/^(\d+)-(\d+)-(\d+)$/.exec(s||'');return m?Date.UTC(+m[1],m[2]-1,+m[3])/864e5:0};
+const before=l=>l.id!==cur.id&&(l.date<cur.date||l.date===cur.date&&(l.made||0)<(cur.made||0));
+const lastRead=(n,k)=>{n=String(n||'').trim();if(!n)return null;for(const l of sorted())if(before(l))for(const [,p] of live(l.pumps))if(String(p.n).trim()===n&&String(p[k]||'').trim())return{v:String(p[k]).trim(),l};return null};
+const lowW=p=>{const o=[];for(const [k,t] of [['hours','Hours'],['strokes','Strokes']]){const v=String(p[k]||'').trim(),l=lastRead(p.n,k);if(v&&l&&num(v)<num(l.v))o.push([k,`${t} ${v} is lower than the last entry, ${l.v} on ${nice(l.l.date)}. Check for a missed digit.`])}return o};
+const warnHtml=p=>lowW(p).map(([,t])=>`<p class="warnl">${esc(t)}</p>`).join('');
+const rep=(pid,x)=>{if(x.set&&x.set!=='Packing')return '';const pn=String(cur.pumps[pid]?.n||'').trim(),key=n=>one(String(n||'').trim(),1).toLowerCase(),nm=key(x.n),h=hs(x);if(!pn||!nm)return '';const hits=[];
+ for(const l of sorted()){if(!before(l))continue;const age=dn(cur.date)-dn(l.date);if(age>5||age<0)continue;for(const [,q] of live(l.pumps)){if(String(q.n||'').trim()!==pn)continue;for(const [,y] of live(q.parts)){if(key(y.n)!==nm||!(y.q>0))continue;const yh=hs(y),ov=h.length&&yh.length?h.filter(v=>yh.includes(v)):null;if(ov&&!ov.length)continue;hits.push(nice(l.date)+(ov?`, hole ${ov.join(', ')}`:''))}}}
+ return hits.length?`<p class="warnl">Also changed on this pump in the last 5 days: ${esc(hits.join('; '))}</p>`:''};
+const lastOf=n=>{n=String(n||'').trim();if(!n)return null;for(const l of sorted())if(before(l))for(const [,p] of live(l.pumps))if(String(p.n).trim()===n)return{p,l};return null};
+const hs=p=>Array.isArray(p.h)?p.h:[];
+const holeTxt=h=>h.length&&h.length<5?` (Hole #${h.length>1?h.slice(0,-1).join(', ')+' and '+h.at(-1):h[0]})`:'';
+const one=(n,q)=>q==1&&/[a-z]s$/i.test(n)&&!/(ss|us|is)$/i.test(n)?n.slice(0,-1):n;
+const VS=/^(suction |discharge )?(valves?|seats?)$/i;
+const psz=(vs,n,q)=>{const b=one(n,1);return `-${q} ${vs} ${q>1?b+'s':b}`};
+const vsize=h=>{h=norm(h);return /(^|[^\d.])(4\.5|5)"/.test(h)?'P5':/(^|[^\d.])4"/.test(h)?'P4':''};
+const text=l=>{const L=[`${l.shift} MAINTENANCE`];for(const [,p] of live(l.pumps)){const ps=live(p.parts).filter(([,x])=>String(x.n||'').trim()&&x.q>0);if(!p.n&&!p.head&&!ps.length&&!p.hours&&!p.strokes&&!p.note)continue;
+ L.push('',(String(p.n||'').trim()||'Pump #?')+' '+(norm(p.head)||'Head ?'));const vs=vsize(p.head);for(const [,x] of ps)L.push(vs&&VS.test(x.n.trim())?psz(vs,x.n.trim(),x.q)+holeTxt(hs(x)):`-${one(x.n.trim(),x.q)}${x.n.trim()===KIT&&x.kt?` (${x.kt})`:''}${x.q>1?' ×'+x.q:''}${holeTxt(hs(x))}`);if(p.note?.trim())L.push('-'+p.note.trim());L.push('-Hours '+(String(p.hours||'').trim()||'?'));L.push('-Strokes '+(String(p.strokes||'').trim()||'?'))}
+ if(l.notes?.trim())L.push('',l.notes.trim());return L.join('\n')};
+const nextO=m=>live(m).reduce((n,[,v])=>Math.max(n,v.o||0),0)+1;
+
+/* views */
+const markNeed=()=>{for(const [pid,p] of live(cur.pumps)){const lw=lowW(p).map(a=>a[0]);for(const k of ['hours','strokes']){const el=$(`#p-${pid} input[data-f=${k}]`);el?.classList.toggle('low',lw.includes(k))}}for(const el of $$('input[data-f=hours],input[data-f=strokes],input[data-f=head],input[data-f=n]:not([data-r])')){const m=!el.value.trim();el.classList.toggle('need',m);el.parentElement.classList.toggle('need',m)}};
+const md=d=>new Date(d*864e5).toLocaleDateString('en-CA',{month:'short',day:'numeric',timeZone:'UTC'});
+const hitch=()=>{const end=dn(cur.date),start=end-21,logs=[...Object.values(S.logs)];if(!S.logs[cur.id])logs.push(cur);const W=logs.filter(l=>{const x=dn(l.date);return x>=start&&x<=end}).sort((a,b)=>String(a.date).localeCompare(String(b.date))||(a.made||0)-(b.made||0));
+ const tot=new Map(),pumps=new Map(),add=(m,k,q)=>m.set(k,(m.get(k)||0)+q),nm=x=>String(x.n||'').trim()+(String(x.n||'').trim()===KIT&&x.kt?` (${x.kt})`:'');
+ for(const l of W)for(const [,p] of live(l.pumps)){const n=String(p.n||'').trim();if(!n)continue;const e=pumps.get(n)||{days:new Set(),parts:new Map()};e.days.add(l.date);if(norm(p.head))e.head=norm(p.head);if(String(p.hours||'').trim())e.hours=String(p.hours).trim();if(String(p.strokes||'').trim())e.strokes=String(p.strokes).trim();
+  for(const [,x] of live(p.parts)){const vz=vsize(p.head),k0=nm(x),k=vz&&VS.test(k0.trim())?vz+'|'+one(k0.trim(),1):k0,q=+x.q||0;if(!k0.trim()||q<1)continue;add(tot,k,q);add(e.parts,k,q)}pumps.set(n,e)}
+ const line=([k,q])=>k.includes('|')?psz(...k.split('|'),q):`-${one(k,q)}${q>1?' ×'+q:''}`,days=new Set(W.filter(l=>live(l.pumps).some(([,p])=>String(p.n||'').trim())).map(l=>l.date)).size;
+ const L=[`22-DAY SUMMARY (${md(start)} to ${md(end)})`,`Days logged: ${days}. Pumps worked on: ${pumps.size}.`];
+ if(tot.size)L.push('','TOTAL PARTS USED',...[...tot].sort((a,b)=>b[1]-a[1]).map(line));
+ if(pumps.size){L.push('','BY PUMP');for(const [n,e] of [...pumps].sort((a,b)=>b[1].days.size-a[1].days.size)){L.push('',`${n}${e.head?' '+e.head:''} (${e.days.size} day${e.days.size>1?'s':''})`,...[...e.parts].sort((a,b)=>b[1]-a[1]).map(line));if(e.hours)L.push('-Latest hours '+e.hours);if(e.strokes)L.push('-Latest strokes '+e.strokes)}}
+ return{text:L.join('\n'),label:`${md(start)} to ${md(end)}, ${days} day${days===1?'':'s'}, ${pumps.size} pump${pumps.size===1?'':'s'}`}};
+const summary=()=>{{const h=hitch();$('#hout').textContent=h.text;$('#hrange').textContent=h.label}$('#out').innerHTML=text(cur).split('\n').map(x=>/^-(Hours|Strokes) \?$/.test(x)?`<span class="miss">${esc(x)}?? missing</span>`:/(^Pump #\?|Head \?$)/.test(x)?esc(x).replace(/Pump #\?/,'<span class="miss">Pump # ??? missing</span>').replace(/Head \?$/,'<span class="miss">Head ??? missing</span>'):esc(x)).join('\n')+(live(cur.pumps).some(([,p])=>p.n||p.head)?'':'\n\nYour pumps and parts will show here as you enter them.');markNeed();past()};
+const past=()=>{const r=sorted();const others=r.filter(l=>l.id!==cur.id).length;$('#past').innerHTML=r.length?`<div class="row sp" style="margin-bottom:10px"><h2>Past days</h2>${others?'<button class="txt" data-a="clearpast">Clear all past days</button>':''}</div>${r.map(l=>`<div class="prow"><button class="rec" data-a="open" data-id="${esc(l.id)}" ${l.id===cur.id?'aria-current="true"':''}><span>${esc(nice(l.date))}, ${l.shift==='NIGHTS'?'nights':'days'}${l.subject?`<br><span class="mut">${esc(l.subject)}</span>`:''}</span><span class="mut">${live(l.pumps).filter(([,p])=>p.n).length.toString().replace(/^1$/,'1 pump').replace(/^(\d+)$/,'$1 pumps')}</span></button><button class="x" data-a="delpast" data-id="${esc(l.id)}" aria-label="Delete ${esc(nice(l.date))}">✕</button></div>`).join('')}`:''};
+const dropLogs=(ids,msg)=>{const gone=ids.map(id=>clone(S.logs[id])).filter(Boolean);for(const l of gone){delete S.logs[l.id];S.pend[l.id]={del:1};queue(l.id,0)}keep();const was=cur.id;if(!S.logs[cur.id]&&ids.includes(cur.id)){browsing=false;cur=pick()}render();toast(msg,()=>{for(const l of gone){S.logs[l.id]=l;S.pend[l.id]={full:1};queue(l.id)}keep();if(S.logs[was])cur=S.logs[was];render()})};
+const five=(a,on,ds)=>`<div class="holes">${[1,2,3,4,5].map(h=>`<button data-a="${a}" data-h="${h}" ${ds} aria-label="Hole ${h}" aria-pressed="${on.includes(h)}">${h}</button>`).join('')}</div>`;
+const partRow=(pid,id,x)=>{const ds=`data-p="${esc(pid)}" data-r="${esc(id)}"`,h=hs(x);return `<div class="part"><div class="pl"><input id="n-${esc(id)}" aria-label="Part name" ${ds} data-f="n" autocomplete="off" value="${esc(x.n)}"><div class="qty"><button data-a="less" ${ds} aria-label="One less">−</button><input id="q-${esc(id)}" aria-label="Quantity" inputmode="numeric" ${ds} data-f="q" value="${esc(x.q)}"><button data-a="more" ${ds} aria-label="One more">+</button></div><button class="x" data-a="delpart" ${ds} aria-label="Remove ${esc(x.n)}">✕</button></div>${String(x.n||'').trim()===KIT?`<div class="row" style="margin-top:8px;gap:6px"><span class="lb" style="margin:0 6px 0 0">Kit type</span>${KITS.map(k=>`<button data-a="kt" ${ds} data-k="${k}" aria-pressed="${x.kt===k}" style="min-width:72px">${k}</button>`).join('')}${x.kt?'':'<span class="mut">Select check valve kit type</span>'}</div>`:x.set?'':h.length||x.open?five('hole',h,ds):`<button class="txt hb" data-a="showholes" ${ds}>Add hole number</button>`}${rep(pid,x)}</div>`};
+const setHoles=p=>{const k=live(p.parts).find(([,x])=>x.set==='Packing');return k?hs(k[1]):[]};
+const hint=p=>{const l=lastOf(p.n);if(!l)return '';const h=lastRead(p.n,'hours'),st=lastRead(p.n,'strokes'),hd=norm(l.p.head);return `Last entry ${nice(l.l.date)}: ${[h&&'hours '+h.v,st&&'strokes '+st.v].filter(Boolean).join(', ')||'no readings'}.${hd&&norm(p.head)===hd?' Head carried over. Change it if the head was swapped.':hd?' Last head: '+hd+'.':''}`};
+const quickAll=()=>{const ext=sorted().flatMap(l=>live(l.pumps).flatMap(([,q])=>live(q.parts).map(([,x])=>String(x.n||'').trim())));const c={};for(const l of sorted())if(l.id!==cur.id)for(const [,q] of live(l.pumps))for(const [,x] of live(q.parts)){const n=String(x.n||'').trim();if(n&&x.q>0)c[n]=(c[n]||0)+1}
+ const all=[...new Set([...PARTS,...S.quick.filter(n=>!OLD.includes(n)),...ext.filter(n=>!OLD.includes(n))])].filter(n=>n&&!S.hide.includes(n));return all.map((n,i)=>[n,c[n]||0,i]).sort((a,b)=>b[1]-a[1]||a[2]-b[2]).map(a=>a[0])};
+const pumpCard=([id,p])=>{const d=`data-p="${esc(id)}"`,have=live(p.parts).map(([,x])=>x.n);
+ return `<article class="pump" id="p-${esc(id)}"><div class="top"><div class="two" style="grid-template-columns:minmax(0,2fr) minmax(0,3fr)"><label>Pump number<input id="pn-${esc(id)}" ${d} data-f="n" inputmode="numeric" autocomplete="off" value="${esc(p.n)}"></label><label>Type of head<input id="ph-${esc(id)}" ${d} data-f="head" autocomplete="off" autocapitalize="characters" role="combobox" aria-expanded="false" aria-controls="dd-${esc(id)}" value="${esc(p.head)}"></label></div><div class="dd" id="dd-${esc(id)}" hidden></div><p class="mut" data-hint style="margin-top:6px">${esc(hint(p))}</p></div>
+ <div class="body"><div class="two"><label>Hours<input id="hr-${esc(id)}" ${d} data-f="hours" inputmode="decimal" autocomplete="off" value="${esc(p.hours)}"></label><label>Strokes<input id="st-${esc(id)}" ${d} data-f="strokes" inputmode="numeric" autocomplete="off" value="${esc(p.strokes)}"></label></div><div data-warn>${warnHtml(p)}</div><div><p class="lb">Preset jobs</p><div class="chips">${Object.entries(PRESETS).map(([k,[n]])=>`<button data-a="preset" ${d} data-k="${k}">${n}</button>`).join('')}<button data-a="pk" ${d} aria-pressed="${!!(p.pk||setHoles(p).length)}">Packing job</button></div>${p.pk||setHoles(p).length?`<div style="margin-top:12px"><p class="lb">Packing job: tap the holes</p>${five('set',setHoles(p),d)}<p class="mut" style="margin-top:6px">Adds packing, brass, wiper ring and sand ring for each hole.</p></div>`:''}</div>
+ ${have.length?`<div><p class="lb">Parts used</p>${live(p.parts).map(([r,x])=>partRow(id,r,x)).join('')}</div>`:''}
+ <div><p class="lb">Add a part</p><div class="chips">${editQ?quickAll().map(n=>`<button data-a="dropq" data-n="${esc(n)}" aria-label="Remove ${esc(n)} from quick parts">✕ ${esc(n)}</button>`).join(''):quickAll().map(n=>`<button data-a="part" ${d} data-n="${esc(n)}"${have.includes(n)?' class="on"':''}>${esc(n)}${have.includes(n)?' +1':''}</button>`).join('')+`<button data-a="part" ${d} data-n="">+ Other part</button>`}</div><p class="mut" style="margin-top:6px">${editQ?'Tap a part to take it off the list.':'A part you type in under Other part stays here as a quick option.'}</p><div class="row"><button class="txt" data-a="editq">${editQ?'Done editing':'Edit quick parts'}</button>${editQ&&S.hide.length?'<button class="txt" data-a="restoreq">Bring back removed parts</button>':''}</div></div>
+ <label>Note for this pump, optional<input id="no-${esc(id)}" ${d} data-f="note" autocomplete="off" value="${esc(p.note)}"></label>
+ <div><button class="txt" data-a="delpump" ${d}>Remove this pump</button></div></div></article>`};
+function render(){for(const [pid,p] of live(cur.pumps))for(const [rid,x] of live(p.parts)){const m=/^Check valve kit \((SPM|FMC)\)$/.exec(String(x.n||'').trim());if(m)save(`pumps.${pid}.parts.${rid}`,{...x,n:KIT,kt:m[1]})}
+const y=scrollY;$('#today').hidden=!browsing;
+ $('#log').innerHTML=`<div class="day"><div class="two"><label>Date<input type="date" id="date" value="${esc(cur.date)}"></label><div><p class="lb" style="margin-bottom:4px">Shift</p><div class="seg">${['DAYS','NIGHTS'].map(s=>`<button data-a="shift" data-s="${s}" style="min-height:48px" aria-pressed="${cur.shift===s}">${s==='DAYS'?'Days':'Nights'}</button>`).join('')}</div></div></div><label>Email subject or job<input id="subject" data-t="subject" autocomplete="off" autocorrect="off" spellcheck="false" name="pm-subject" value="${esc(cur.subject)}"></label></div>
+ ${live(cur.pumps).map(pumpCard).join('')}<button class="pri" data-a="addpump" style="width:100%;min-height:52px;margin-bottom:20px">Add another pump</button>
+ <label>Other notes for the email, optional<textarea id="notes" data-t="notes" autocomplete="off" name="pm-notes" rows="3">${esc(cur.notes)}</textarea></label>
+ ${S.logs[cur.id]?'<button class="txt" data-a="delday" style="margin-top:8px">Delete this day</button>':''}`;
+
+ summary();scrollTo(0,y)}
+const card=id=>{const el=document.getElementById('p-'+id);const t=document.createElement('template');t.innerHTML=pumpCard([id,cur.pumps[id]]);el.replaceWith(t.content.firstElementChild);markNeed()};
+let tt,undo=null;const toast=(t,u)=>{clearTimeout(tt);undo=u||null;$('#toast').innerHTML=`<span>${esc(t)}</span>${u?'<button data-a="undo">Undo</button>':''}`;$('#toast').hidden=false;tt=setTimeout(()=>{$('#toast').hidden=true;undo=null},u?8000:3000)};
+const copy=async(t,done)=>{let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;top:0;opacity:0';document.body.append(a);a.select();try{ok=document.execCommand('copy')}catch{}a.remove()}
+ if(ok)toast(done);else{const r=document.createRange();r.selectNodeContents($('#out'));getSelection().removeAllRanges();getSelection().addRange(r);$('#sum').scrollIntoView();toast('Copying is blocked here. Press and hold the summary to copy it.')}};
+const X=d=>cur.pumps[d.p].parts[d.r],base=d=>`pumps.${d.p}.parts.${d.r}`;
+const setQ=(d,q)=>{save(base(d)+'.q',q);card(d.p)};
+const again=(d,a)=>{const el=$$(`[data-a="${a}"]`).find(b=>b.dataset.p===d.p&&b.dataset.r===d.r&&b.dataset.h===d.h&&b.dataset.k===d.k);el?.focus({preventScroll:true})};
+const fillDD=(pid,q)=>{const dd=document.getElementById('dd-'+pid);if(!dd)return;q=norm(q).toLowerCase();const L=S.heads.filter(h=>!q||h.toLowerCase().includes(q)),d=`data-p="${esc(pid)}"`;
+ dd.innerHTML=(L.length?L.map(h=>`<div class="it"><button data-a="pickhead" ${d} data-v="${esc(h)}">${esc(h)}</button><button class="rm" data-a="delhead" ${d} data-v="${esc(h)}" aria-label="Remove ${esc(h)} from the list">✕</button></div>`).join(''):`<p class="mut" style="padding:12px">${S.heads.length?'No match. What you type is saved to this list.':'No saved head types yet. Type one and it is saved here.'}</p>`)+(S.heads.length?`<div class="ft"><span class="mut">${S.heads.length} saved</span><button data-a="clearheads" ${d}>Clear all past head types</button></div>`:'');dd.hidden=false;document.getElementById('ph-'+pid)?.setAttribute('aria-expanded','true')};
+const closeDD=pid=>{const dd=document.getElementById('dd-'+pid);if(dd)dd.hidden=true;document.getElementById('ph-'+pid)?.setAttribute('aria-expanded','false')};
+document.addEventListener('focusin',e=>{const t=e.target;if(t.dataset?.f==='head')fillDD(t.dataset.p,'')});
+document.addEventListener('focusout',e=>{const t=e.target;if(t.dataset?.f==='head')setTimeout(()=>{if(document.activeElement!==t)closeDD(t.dataset.p)},150)});
+document.addEventListener('pointerdown',e=>{if(e.target.closest('.dd'))e.preventDefault()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&e.target.dataset?.f==='head')closeDD(e.target.dataset.p)});
+const ACT={
+ shift:d=>{save('shift',d.s);$$('[data-a=shift]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===d.s))},
+ addpump:()=>{const id=nid();save('pumps.'+id,{o:nextO(cur.pumps),n:''});render();document.getElementById('p-'+id).scrollIntoView();document.getElementById('pn-'+id).focus()},
+ delpump:d=>{const id=d.p,l=cur,old=clone(l.pumps[id]);save('pumps.'+id,null);render();toast((old.n?'Pump '+old.n:'Pump')+' removed',()=>{if(cur!==l&&S.logs[l.id])cur=S.logs[l.id];save('pumps.'+id,old);render()})},
+ part:d=>{const p=cur.pumps[d.p],f=d.n&&live(p.parts).find(([,x])=>String(x.n||'').trim()===d.n);if(f){const q=(+f[1].q||0)+1;save(`pumps.${d.p}.parts.${f[0]}.q`,q);card(d.p);toast(`${d.n}: ${q}`);return}const id=nid();save(`pumps.${d.p}.parts.${id}`,{o:nextO(p.parts),n:d.n,q:1,h:[]});card(d.p);if(!d.n)document.getElementById('n-'+id).focus()},
+ delpart:d=>{const x=clone(X(d)),l=cur;save(base(d),null);card(d.p);toast((x.n||'Part')+' removed',()=>{if(cur.id!==l.id)return;save(base(d),x);render()})},
+ more:d=>{setQ(d,(+X(d).q||0)+1);again(d,'more')},less:d=>{setQ(d,Math.max(1,(+X(d).q||1)-1));again(d,'less')},
+ showholes:d=>{X(d).open=1;card(d.p)},
+ hole:d=>{const x=X(d),h=hs(x),n=+d.h,o=h.includes(n)?h.filter(v=>v!==n):[...h,n].sort();if(+x.q===Math.max(1,h.length))save(base(d)+'.q',Math.max(1,o.length));save(base(d)+'.open',1);save(base(d)+'.h',o);card(d.p);again(d,'hole')},
+ set:d=>{const p=cur.pumps[d.p],h=setHoles(p),n=+d.h,o=h.includes(n)?h.filter(v=>v!==n):[...h,n].sort();
+  for(const name of SET){const f=live(p.parts).find(([,x])=>x.set===name)||live(p.parts).find(([,x])=>x.n===name||name==='Brass'&&x.n==='Brass adapter');
+   if(!o.length){if(f)save(`pumps.${d.p}.parts.${f[0]}`,null);continue}
+   const v={...(f?f[1]:{n:name,o:nextO(p.parts)}),set:name,q:o.length,h:name==='Packing'?o:f?hs(f[1]):[]};save(`pumps.${d.p}.parts.${f?f[0]:nid()}`,v)}
+  card(d.p);again(d,'set')},
+ today:()=>{browsing=false;cur=pick();render();scrollTo(0,0)},
+ open:d=>{cur=S.logs[d.id];browsing=cur.id!==pick().id;render();scrollTo(0,0)},
+ delday:()=>{const l=clone(cur);delete S.logs[l.id];S.pend[l.id]={del:1};queue(l.id,0);keep();browsing=false;cur=pick();render();scrollTo(0,0);toast('Day deleted',()=>{S.logs[l.id]=l;S.pend[l.id]={full:1};queue(l.id);keep();cur=l;render()})},
+ copy:()=>{const m=live(cur.pumps).filter(([,p])=>(p.n||p.head||live(p.parts).length)&&(!String(p.hours||'').trim()||!String(p.strokes||'').trim()||!String(p.n||'').trim()||!norm(p.head))).map(([,p])=>String(p.n||'').trim()||'a pump with no number');const lo=live(cur.pumps).filter(([,p])=>lowW(p).length).map(([,p])=>String(p.n).trim());copy(text(cur),m.length?`Copied, but something is missing on ${m.join(', ')}.`:lo.length?`Copied. Check the readings on ${lo.join(', ')}: lower than last time.`:'Summary copied. Paste it into your email.')},
+ copysub:()=>cur.subject?copy(cur.subject,'Subject copied.'):toast('Type an email subject at the top first.'),
+ preset:d=>{const pid=d.p,l=cur,[name,spec]=PRESETS[d.k],p=cur.pumps[pid],before=clone(p.parts||{});
+  if(spec.set){const all=[1,2,3,4,5];for(const n of SET){const f=live(p.parts).find(([,x])=>x.set===n)||live(p.parts).find(([,x])=>x.n===n||n==='Brass'&&x.n==='Brass adapter');save(`pumps.${pid}.parts.${f?f[0]:nid()}`,{...(f?f[1]:{n,o:nextO(p.parts)}),set:n,q:5,h:n==='Packing'?all:f?hs(f[1]):[]})}}
+  for(const [n,q] of Object.entries(spec)){if(n==='set')continue;const f=live(p.parts).find(([,x])=>String(x.n||'').trim()===n);if(f){if((+f[1].q||0)<q)save(`pumps.${pid}.parts.${f[0]}.q`,q)}else save(`pumps.${pid}.parts.${nid()}`,{o:nextO(p.parts),n,q,h:[]})}
+  card(pid);toast(name+' added'+(spec[KIT]&&!live(cur.pumps[pid].parts).find(([,x])=>String(x.n||'').trim()===KIT)?.[1].kt?'. Pick the check valve kit type.':''),()=>{if(cur.id!==l.id)return;const now=cur.pumps[pid].parts||{};for(const k in now)if(!(k in before))save(`pumps.${pid}.parts.${k}`,null);for(const k in before)save(`pumps.${pid}.parts.${k}`,before[k]);card(pid)})},
+ kt:d=>{save(base(d)+'.kt',X(d).kt===d.k?null:d.k);card(d.p);again(d,'kt')},
+ pickhead:d=>{const v=d.v;save(`pumps.${d.p}.head`,v);addHead(v);const el=document.getElementById('ph-'+d.p);el.value=v;closeDD(d.p);el.blur();summary()},
+ delhead:d=>{S.heads=S.heads.filter(x=>x!==d.v);saveQuick();fillDD(d.p)},
+ clearheads:d=>{const old=S.heads.slice();S.heads=[];saveQuick();fillDD(d.p);toast('Past head types cleared',()=>{S.heads=old;saveQuick()})},
+ pk:d=>{const p=cur.pumps[d.p];if(setHoles(p).length){toast('Untap the holes to remove the packing job.');return}save(`pumps.${d.p}.pk`,p.pk?null:1);card(d.p)},
+ delpast:d=>dropLogs([d.id],nice(S.logs[d.id]?.date)+' deleted'),
+ clearpast:()=>{const ids=sorted().filter(l=>l.id!==cur.id).map(l=>l.id);dropLogs(ids,`${ids.length} past day${ids.length>1?'s':''} cleared`)},
+ copyhitch:()=>copy(hitch().text,'22-day summary copied.'),
+ editq:()=>{editQ=!editQ;render()},
+ dropq:d=>{S.quick=S.quick.filter(x=>x!==d.n);if(!S.hide.includes(d.n))S.hide.push(d.n);saveQuick();render()},
+ restoreq:()=>{S.hide=[];saveQuick();render()},
+ undo:()=>{const u=undo;$('#toast').hidden=true;undo=null;u?.()}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)ACT[b.dataset.a]({...b.dataset})});
+document.addEventListener('input',e=>{const t=e.target,d=t.dataset;if((d.f==='hours'||d.f==='strokes')&&d.p)setTimeout(()=>{const w=$('#p-'+d.p+' [data-warn]');if(w&&cur.pumps[d.p])w.innerHTML=warnHtml(cur.pumps[d.p]);markNeed()},0);if(d.f==='head')fillDD(d.p,t.value);if(d.t)save(d.t,t.value);else if(d.r)save(base(d)+'.'+d.f,d.f==='q'?Math.max(0,parseInt(t.value)||0):t.value);else if(d.p)save(`pumps.${d.p}.${d.f}`,t.value)});
+document.addEventListener('change',e=>{const t=e.target,d=t.dataset;if(t.id==='date'){const v=t.value;if(!/^\d{4}-\d\d-\d\d$/.test(v)||v===cur.date)return;const ex=sorted().find(l=>l.date===v);cur=ex||{...blank(),date:v};browsing=v!==ymd(new Date());render();toast(ex?'Opened '+nice(v):'Fresh log for '+nice(v));return}if(d.f==='n'&&d.r){const n=t.value.trim();if(n&&(S.hide.includes(n)||!PARTS.includes(n)&&!S.quick.includes(n))){S.hide=S.hide.filter(x=>x!==n);if(!PARTS.includes(n)&&!S.quick.includes(n))S.quick.push(n);saveQuick()}return}if(d.f==='head'&&d.p){const v=norm(t.value);if(v!==t.value){t.value=v;save(`pumps.${d.p}.head`,v)}addHead(v);return}if(d.f!=='n'||d.r||!d.p)return;const p=cur.pumps[d.p],l=lastOf(p.n);$('#p-'+d.p+' [data-hint]').textContent=hint(p);if(l&&!p.head&&l.p.head){const v=norm(l.p.head);save(`pumps.${d.p}.head`,v);document.getElementById('ph-'+d.p).value=v}});
+cur=pick();render();
+let inst=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst=e;$('#install').hidden=false});addEventListener('appinstalled',()=>{$('#install').hidden=true;toast('App installed')});
+ACT.install=async()=>{if(!inst)return;inst.prompt();await inst.userChoice;inst=null;$('#install').hidden=true};
+ACT.backup=()=>{const data=JSON.stringify({app:'pump-maint',v:1,saved:new Date().toISOString(),logs:S.logs,quick:S.quick,hide:S.hide,heads:S.heads},null,1),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download='pump-maint-backup-'+ymd(new Date())+'.json';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast('Backup saved to your downloads')};
+$('#restore').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=JSON.parse(await f.text());if(d.app!=='pump-maint'||typeof d.logs!=='object')throw 0;let n=0;for(const [id,l] of Object.entries(d.logs))if(l&&typeof l==='object'&&!S.logs[id]){S.logs[id]=l;n++}
+ const ok=a=>Array.isArray(a)?a.filter(x=>typeof x==='string'):[];S.quick=[...new Set([...S.quick,...ok(d.quick)])];S.heads=[...new Set([...S.heads,...ok(d.heads)])];keep();cur=pick();render();toast(n?`Restored ${n} day${n>1?'s':''}`:'Nothing new in that backup')}catch{toast('That file isn’t a Pump Maint backup')}});
+try{navigator.storage?.persist?.()}catch{}
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script><style>
+#pl{position:fixed;inset:0;z-index:20;background:var(--bg);overflow-y:auto;overscroll-behavior:contain}
+#pl .ph{background:var(--co);color:#fff;padding:12px 0 14px;position:sticky;top:0;z-index:2}
+#pl .ph .t{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+#pl .ph h2{font-size:22px;margin:0;color:#fff}
+#pl .ph .t button{background:none;color:#fff;border:1px solid #ffffff80;min-height:44px}
+#pl .sr{position:relative}#pl .sr input{width:100%;min-height:50px;border:0;border-radius:8px;padding:10px 44px 10px 14px;font-size:17px;background:#fff;color:#0d1220}
+#pl .sr button{position:absolute;right:4px;top:3px;width:44px;height:44px;border:0;background:none;color:#4d566d;font-size:20px;padding:0}
+#pl .pb{padding-block:6px 60px}
+#pl .pll{font-size:14px;font-weight:700;color:var(--mut);margin:14px 0 6px}
+#pl .plc{display:flex;flex-wrap:wrap;gap:8px}#pl .plc button{min-height:46px;padding:8px 14px}
+#pl .plh{font-size:22px;line-height:1.15;margin:22px 0 2px}
+#pl .plr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;min-height:50px;padding:8px 2px;border:0;border-top:1px solid var(--line);border-radius:0;background:none;text-align:start;font-weight:400}
+#pl .plr .v{font-weight:700;font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--link)}
+#pl .plr .v.na{color:var(--mut);font-weight:500}#pl .plr .v.note{white-space:normal;text-align:end;font-size:14px;color:var(--mut);font-weight:600;max-width:12em}
+#pl .plr[disabled]{cursor:default;opacity:1}#pl .plr:active{background:var(--zone)}
+#pl .where{display:block;font-size:14px;color:var(--mut)}
+#pl .ps{background:light-dark(#ffe54a,#5a4c00);color:light-dark(#2a2300,#fff1a6);font-weight:800;font-size:14px;padding:8px 10px;margin-top:18px;border-radius:6px 6px 0 0}
+#pl .pk{font-weight:800;font-size:14px;padding:8px 10px;margin-top:14px;background:var(--zone);border-radius:6px 6px 0 0}
+#pltoast{position:fixed;left:16px;right:16px;bottom:18px;margin:auto;max-width:420px;background:var(--ink);color:var(--bg);border-radius:8px;padding:12px 14px;z-index:21;font-weight:600}
+</style>
+<div id="pl" hidden role="dialog" aria-modal="true" aria-label="Fluid end parts"><div class="ph"><div class="wrap"><div class="t"><h2>Fluid end parts</h2><button id="plx">Close</button></div><div class="sr"><input id="plq" type="search" placeholder="Search a part or part number" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Search a part or part number"><button id="plclr" aria-label="Clear search" hidden>✕</button></div></div></div><div class="wrap pb" id="pla"></div></div>
+<div id="pltoast" role="status" hidden></div>
+<script>
+{
+const $=q=>document.querySelector(q);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const LRB='LANTERN RING BELOW',IWC='INCLUDED WITH CLAMP';
+/* From the parts binder sheets. Row: [part, special request?, value per size] */
+const D={
+ 'FMC':{m:['4.0" Long stroke','4.0" Short stroke','4.5" Long stroke'],r:[
+  ['Valve',0,'PP1222694','PP1222694','PP1222698'],['Seat',0,'PP1178891','PP1178891','PP1178871'],['Packing',0,'3136840','3136840','3005885'],['Wiper ring',0,'3052539','3052539','3052533'],['Lantern ring',0,'P559732','P559732','P536837'],['A-ring (sand ring)',0,'P536023','P536023','P536025'],['Suction D-ring',0,'P554463','P554463','P553509'],['Discharge D-ring',0,'P531549','P531549','P531549'],
+  ['Discharge retainer nut',1,'P542837','P542837','P542837'],['Discharge cap',1,'P542954','P542954','P542954'],['Suction cover magnet',1,'P553139','P553139','P553139'],['Stuffing box',1,'N/A','N/A','N/A'],['Stuffing box seal',1,'N/A','N/A','N/A'],['Stuffing box cap screw (bolts)',1,'N/A','N/A','N/A'],['Discharge flange seal',1,'P536151','P536151','3121181'],['Discharge flange studs',1,'P524053','P524053','P524053'],['Discharge flange nuts',1,'P537323','P537323','P537323'],['Upper valve guide',1,'P554477','P554477','P532339'],['Suction retainer nut',1,'P553119','P553119','P553119'],['Plunger',1,'P533359','P569171','P562836'],['Gland nut',1,'P559731','P559731','P558630'],['Suction cap',1,'P554547','P554547','P553120'],['Suction valve retainer (keeper)',1,'P554525','P554525','P541344'],['Retainer boot (french fry)',1,'P554530','P554530','P531739'],['Valve spring',1,'P554277','P554277','P531681'],['Pony rod clamp',1,'P532407','P532407','P532407'],['Pony rod clamp bolt',1,'1123511','1123511','1123511']]},
+ 'SPM / CAT':{m:['4.0"','4.5"'],r:[
+  ['Valve',0,'PP1222694','PP1222698'],['Seat',0,'PP1178891','PP1178871'],['Plunger',0,'434-9844','509-1587'],['Packing',0,'3136840','3005885'],['Wiper ring',0,'3052694','3052697'],['Brass adapter (V-notch)',0,'4P100345','4P100650'],['Lantern ring (lube ring)',0,'4P100346','4P100651'],['Sand ring (spacer ring)',0,'0047FSR42501','1432-28-0101-99'],['Suction D-ring',0,'P108291','N/A'],['Discharge D-ring',0,'P108291','N/A'],
+  ['Gland nut',1,'434-9811','434-9785'],['Suction cap, gun sight style',1,'434-9789','434-9789'],['Suction retainer nut',1,'434-9786','434-9783'],['Discharge flange seal',1,'434-9805','434-9805'],['Discharge flange studs',1,'434-9792','434-9792'],['Discharge flange nuts',1,'2J-3507','2J-3507'],['Discharge cap seal',1,'N/A','P108232'],['Keeper (valve retainer)',1,'434-9801','434-9801'],['Valve spring',1,'434-9800','434-9800'],['Pony rod clamp',1,'462-9806','462-9806'],['Pony rod clamp bolt',1,'235-173','235-173']]},
+ 'SPM EXL':{m:['4.0"','4.5"'],r:[
+  ['Valve',0,'PP1222694','PP1222698'],['Seat',0,'PP1178891','PP1178871'],['Plunger',0,'2P146996','2P147000'],['Packing',0,'3136840','3005885'],['Wiper ring',0,'3052694','3052697'],['Brass adapter',0,'4P100345','4P100650'],['Spacer (sand ring)',0,'4P100344','4P100649'],['Suction and discharge D-ring',0,'P157449','VP00965'],['Gland nut',0,'2P153047NL','2P153036NL'],
+  ['Suction cap',1,'2P151466LT','2P151431LT'],['Suction retainer nut',1,'2P152462LT','2P152462LT'],['Discharge cap',1,'2P151466LT','2P151431LT'],['Discharge retainer nut',1,'2P152462LT','2P152462LT'],['Pony rod clamp',1,'3P100340','3P100340'],['Keeper',1,'2P151595','2P151430'],['Valve spring',1,'4P100348','4P100335'],['Pony rod clamp bolt',1,'P532100','P532100']]},
+ 'Vulcan':{m:['Q2500 4.0"','Q2700 4.0"','Q2700 4.5"','Q2700 V-Max 4.0"','Q2700 Sentinal RCX 4.0"'],r:[
+  ['Valve',0,'PP1222694','PP1222694','PP1222698','PP1222698','PP1222694'],['Seat',0,'PP1178891','PP1178891','PP1178871','PP1178871','PP1178891'],['Plunger',0,'VP00103','VP00185','VP00186','VP00185','VP00185'],['Packing',0,'3136840','3136840','3005885','3136840','3136840'],['Wiper ring',0,'3052694','3052539','3052533','3052539','3052539'],['Brass adapter',0,'VP00047',LRB,LRB,LRB,LRB],['Lantern ring',0,'VP00050','VP00115','VP00116','VP00115','VP00115'],['Spacer (sand ring)',0,'VP00044','VP00112','VP00113','VP00112','VP00112'],['Gland nut',0,'VP00632','VP00320','VP00321','VP02089','VP00320'],['Suction D-ring',0,'VP00966','VP00966','VP00965','VP00966','VP00765'],['Stuffing box',0,'N/A','VP00775','VP00776','VP00775','VP00332'],['Packing nut adapter flange',0,'N/A','VP00825','VP00777','VP02078','N/A'],['Discharge D-ring',0,'VP00759','VP00839','VP00839','VP00839','VP00765'],['Keeper',0,'VP00677','VP00677','VP00844','VP00844','VP00162'],['Valve spring',0,'VP00015','VP00015','VP00016','VP00016','VP00015'],['Pony rod clamp',0,'VP00329','VP00391','VP00391','VP00391','VP00391'],['Suction cover',0,'VP00981','VP01015','VP00972','VP02084','VP00123'],['Discharge retainer nut',0,'VP00806','VP00843','VP00843','VP00843','VP00209'],
+  ['Suction cover adapter',1,'VP00655','VP00872','VP00872','VP02081','N/A'],['Suction cover adapter stud',1,'VP00946','VP00946','VP00984','VP01569','N/A'],['Suction cover adapter nut',1,'VP01007','VP01007','VP01007','N/A','N/A'],['Suction retainer nut',1,'VP00654','VP00873','VP00873','VP02088','VP00209'],['Discharge cap',1,'VP00805','VP00842','VP00842','VP00842','VP00011'],['Discharge flange seal',1,'VP00666','VP00666','VP00666','VP00666','VP00136'],['Discharge flange studs',1,'VP00126','VP00126','VP00126','VP01863','VP00126'],['Discharge flange nuts',1,'VP00697','VP00697','VP00697','VP01864','VP00697'],['Pony rod clamp bolt',1,'N/A','N/A','N/A','N/A','N/A'],['Stuffing box O-ring',1,'N/A','VP00845','VP00845','VP00845','N/A'],['Stuffing box sleeve',1,null,null,null,null,'VP00748'],['Stuffing box O-rings',1,null,null,null,null,'VP00315']]},
+ 'Gardner Denver':{m:['4.0" Short stroke','4.0" Long stroke','4.5" Long stroke'],r:[
+  ['Valve',0,'PP1222694','PP1222694','PP1222698'],['Seat',0,'PP1178891','PP1178891','PP1178871'],['Plunger',0,'PP1075485','400QLF038','450QLF038'],['Packing',0,'3136840','3136840','3005885'],['Wiper ring (seal)',0,'3052539','3052539','3052695'],['Lantern / spacer ring',0,'PP1161048','PP1161048','PP1161049'],['Junk ring / sand ring',0,'PP1044942','PP1044942','595737000'],['Suction D-ring',0,'PP1190292','PP1190292','PP1222359'],['Discharge D-ring',0,'PP1190292','PP1190292','PP1222359'],
+  ['Stuffing box',1,'N/A','400QLF014','450QLF014'],['Stuffing box seal',1,'N/A','PP1187755','308TLS316'],['Stuffing box sleeve',1,'N/A','PP1089797','PP1084303'],['Pony rod clamp',1,'342-C-78','450QLF092','450QLF092'],['Discharge flange seal',1,'60AM54','60AM54','60AM54'],['Discharge flange studs',1,'PP1033190','PP1033190','PP1033190'],['Discharge flange nuts',1,'PP1033191','PP1033191','PP1033191'],['Pony rod clamp bolt',1,IWC,IWC,IWC],['Discharge cap',1,'PP1131148','PP1131148','PP1052997'],['Discharge retainer nut',1,'PP1027593','PP1027593','309TLS205'],['Suction cap (Falcon)',1,'PP1131146','PP1131146','PP1131145'],['Suction retainer nut',1,'PP1027593','PP1027593','309TLS205'],['Gland nut',1,'PP1130320','PP1130320','PP1130321'],['O-ring for lantern ring',1,'25AH26','25AH24','901SH05-252'],['Valve spring',1,'918VP023','918VP023','918PN05'],['Keeper / retainer (Falcon)',1,'PP1085786','PP1085786','PP1082735']]}};
+const MAKES=Object.keys(D);
+let sel={make:'FMC',i:0};try{const s=JSON.parse(localStorage.getItem('fep1'));if(D[s?.make]&&D[s.make].m[s.i])sel=s}catch{}
+const keep=()=>{try{localStorage.setItem('fep1',JSON.stringify(sel))}catch{}};
+const isNum=v=>v&&v!=='N/A'&&v!==LRB&&v!==IWC;
+const val=v=>v==null?'<span class="v na">Not on sheet</span>':v==='N/A'?'<span class="v na">N/A</span>':!isNum(v)?`<span class="v note">${esc(v.charAt(0)+v.slice(1).toLowerCase())}</span>`:`<span class="v">${esc(v)}</span>`;
+const row=(name,v,sub)=>`<button class="plr" ${isNum(v)?`data-pcopy="${esc(v)}" aria-label="${esc(name)}: ${esc(v)}. Tap to copy."`:'disabled'}><span>${esc(name)}${sub?`<span class="where">${esc(sub)}</span>`:''}</span>${val(v)}</button>`;
+function view(){const d=D[sel.make],i=sel.i;
+ return `<p class="pll">Make</p><div class="plc">${MAKES.map(m=>`<button data-pmake="${esc(m)}" aria-pressed="${m===sel.make}">${esc(m)}</button>`).join('')}</div>
+ <p class="pll">Size</p><div class="plc">${d.m.map((m,k)=>`<button data-pi="${k}" aria-pressed="${k===i}">${esc(m)}</button>`).join('')}</div>
+ <h3 class="plh">${esc(sel.make)} ${esc(d.m[i])}</h3><p class="mut">Tap a part number to copy it.</p>
+ <div class="pk">In CCAN inventory</div>${d.r.filter(r=>!r[1]).map(r=>row(r[0],r[2+i])).join('')}
+ <div class="ps">Not in CCAN inventory: special request through parts</div>${d.r.filter(r=>r[1]).map(r=>row(r[0],r[2+i])).join('')}
+ <div style="margin-top:20px"><button class="pri" data-pa="copyall">Copy full parts list</button></div>
+ <p class="mut" style="margin-top:14px">Numbers are from the parts binder sheets. Check against the sheet before ordering.</p>`}
+function search(q){const t=q.toLowerCase().replace(/\s+/g,' ').trim(),c=t.replace(/[\s-]/g,''),out=[];
+ for(const m of MAKES)for(const r of D[m].r)r.slice(2).forEach((v,k)=>{if(v==null)return;const byNum=isNum(v)&&c.length>=3&&v.toLowerCase().replace(/-/g,'').includes(c),byName=r[0].toLowerCase().includes(t);if(byNum||byName)out.push({m,k,r,v,byNum})});
+ out.sort((a,b)=>b.byNum-a.byNum);
+ if(!out.length)return `<p style="margin-top:20px">No part or number matches “${esc(q)}”.</p><p class="mut">Try a shorter word, like “keeper”, or part of the number.</p>`;
+ return `<p class="mut" style="margin:10px 0">${out.length} match${out.length>1?'es':''}. Tap a number to copy it.</p>`+out.slice(0,150).map(o=>row(o.r[0],o.v,`${o.m} ${D[o.m].m[o.k]}${o.r[1]?', special request':''}`)).join('')}
+const render=()=>{const q=$('#plq').value;$('#plclr').hidden=!q;$('#pla').innerHTML=q.trim()?search(q):view()};
+let tt;const toast=t=>{clearTimeout(tt);$('#pltoast').textContent=t;$('#pltoast').hidden=false;tt=setTimeout(()=>$('#pltoast').hidden=true,2500)};
+const copy=async(t,msg)=>{let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;top:0;opacity:0';document.body.append(a);a.select();try{ok=document.execCommand('copy')}catch{}a.remove()}toast(ok?msg:'Copying is blocked here. Press and hold the number to select it.')};
+const listText=()=>{const d=D[sel.make],i=sel.i,f=r=>`${r[0]}: ${r[2+i]==null?'not on sheet':r[2+i]}`;return [`${sel.make} ${d.m[i]}`,'','IN CCAN INVENTORY',...d.r.filter(r=>!r[1]).map(f),'','SPECIAL REQUEST THROUGH PARTS',...d.r.filter(r=>r[1]).map(f)].join('\n')};
+let back=null;
+const open=()=>{back=document.activeElement;render();$('#pl').hidden=false;$('#pl').scrollTop=0;document.body.style.overflow='hidden';$('#plx').focus()};
+const close=()=>{$('#pl').hidden=true;$('#pltoast').hidden=true;document.body.style.overflow='';back?.focus?.()};
+$('#plopen').addEventListener('click',open);$('#plx').addEventListener('click',close);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#pl').hidden)close()});
+$('#pl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.pmake){sel={make:b.dataset.pmake,i:0};keep();render()}
+ else if(b.dataset.pi){sel.i=+b.dataset.pi;keep();render()}
+ else if(b.dataset.pcopy)copy(b.dataset.pcopy,'Copied '+b.dataset.pcopy)
+ else if(b.dataset.pa==='copyall')copy(listText(),'Parts list copied')
+ else if(b.id==='plclr'){$('#plq').value='';render();$('#plq').focus()}});
+$('#plq').addEventListener('input',render);
+}
+</script>
+</body></html>
